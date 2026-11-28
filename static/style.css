@@ -1,0 +1,76 @@
+/* Единая светлая тема: общие размеры, контраст и читаемый системный шрифт. */
+:root { color-scheme: light; font-family: Arial, sans-serif; color: #202c3c; background: #f4f6f9; line-height: 1.6; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #1555ab; text-underline-offset: 3px; }
+h1, h2 { line-height: 1.3; overflow-wrap: anywhere; }
+h1 { font-size: 2rem; margin: 0 0 12px; }
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+p { margin: 0 0 16px; overflow-wrap: anywhere; }
+.container { width: min(1120px, calc(100% - 40px)); margin: auto; }
+/* Тёмная навигация переносится на новые строки при нехватке места. */
+header { background: #1c293b; color: white; }
+.header-row, nav, .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.header-row { justify-content: space-between; padding: 20px 0; }
+header a { color: white; }
+.brand { font-size: 1.5rem; font-weight: bold; text-decoration: none; }
+nav a[aria-current] { text-decoration-thickness: 3px; }
+main.container { padding-top: 32px; min-height: 75vh; padding-bottom: 32px; }
+footer { color: #566274; border-top: 1px solid #ccd4df; padding: 24px 0; }
+.skip { position: absolute; left: 12px; top: -100px; background: white; padding: 10px; z-index: 2; }
+.skip:focus { top: 12px; }
+/* Карточки и формы используют одинаковые отступы и границы. */
+.panel { background: white; border: 1px solid #d4dbe5; border-radius: 6px; padding: 24px; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.card { margin: 0; display: flex; flex-direction: column; }
+.card img { width: 100%; object-fit: contain; background: #f5f7fa; margin-bottom: 20px; }
+.card .button { margin-top: auto; align-self: flex-start; }
+.muted, small { color: #566274; }
+.price { font-weight: bold; font-size: 1.25rem; }
+.product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.product-image { width: 100%; max-width: 480px; height: auto; object-fit: contain; }
+.description { white-space: pre-wrap; }
+/* Подписи остаются видимыми; фокус обозначается для клавиатурной навигации. */
+label { display: block; font-weight: bold; margin-bottom: 6px; }
+input, select, textarea { display: block; width: 100%; max-width: 100%; font: inherit; color: inherit; background: white; border: 1px solid #7c899b; border-radius: 4px; padding: 9px 12px; margin-bottom: 16px; }
+input[type=number] { max-width: 240px; }
+textarea { resize: vertical; }
+small { display: block; margin: -8px 0 20px; }
+.form-panel { max-width: 640px; }
+button, .button { display: inline-block; font: inherit; font-weight: bold; cursor: pointer; color: white; background: #175bbb; border: 1px solid #175bbb; border-radius: 4px; padding: 9px 18px; text-decoration: none; text-align: center; }
+button:hover, .button:hover { background: #10478f; color: white; }
+:focus-visible { outline: 3px solid #bd6500; outline-offset: 3px; }
+/* Второстепенные действия не конкурируют с основной синей кнопкой. */
+.secondary { background: white; color: #1555ab; }
+.nav-button { background: transparent; border-color: #a4b6cf; }
+.filter, .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.filter select { width: auto; flex: 1; }
+.filter label, .filter select, .inline-form input, .inline-form label { margin: 0; }
+.inline-form input { width: 110px; }
+.notice { border-left: 4px solid #52677f; background: #edf2f8; padding: 16px; }
+.error { background: #fff0f0; border-color: #a42a2a; color: #802020; }
+.success { background: #edf8f0; border-color: #2a7541; color: #245d35; }
+.order-items { padding-left: 24px; overflow-wrap: anywhere; }
+/* Мобильная версия не требует горизонтальной прокрутки страницы. */
+@media (max-width: 800px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .container { width: calc(100% - 28px); }
+  .grid { grid-template-columns: 1fr; }
+  .panel { padding: 18px; }
+  h1 { font-size: 1.6rem; }
+  nav { gap: 12px; }
+  .filter select { width: 100%; flex-basis: 100%; }
+}
+
+/* Ограничиваем высоту графика, сохраняя адаптивную ширину контейнера. */
+.forecast-chart { position: relative; height: 340px; width: 100%; }
+.forecast-chart[hidden] { display: none; }
+/* Новые таблицы ограничены страницей прогноза; прежние карточки не затрагиваются. */
+.table-wrap { overflow-x: auto; margin: 16px 0 28px; }
+#history-table, #prediction-table { width: 100%; border-collapse: collapse; background: white; }
+#history-table th, #history-table td, #prediction-table th, #prediction-table td { padding: 10px; text-align: left; border: 1px solid #d4dbe5; }
+#history-table th, #prediction-table th { background: #edf2f8; }
+#history-table td:first-child, #prediction-table td:first-child { white-space: nowrap; }

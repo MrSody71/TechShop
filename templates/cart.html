@@ -1,0 +1,36 @@
+{# Страница Корзина: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Корзина · TechShop{% endblock %}
+{% block content %}
+
+<h1>Корзина</h1>
+{% for row in rows %}
+<article class="panel">
+  <h2>{{ row.product.name if row.product else 'Недоступная позиция' }}</h2>
+  <p>Количество: {{ row.quantity }}{% if row.product %} · {{ row.product.price|money }} за единицу · <strong>{{ row.subtotal|money }}</strong>{% endif %}</p>
+  {% if row.problem %}<p class="notice error" role="alert">{{ row.problem }}</p>{% endif %}
+  <div class="actions">
+  {# Недоступные и закончившиеся позиции можно удалить, но нельзя обновить. #}
+  {% if row.product and row.product.stock > 0 %}
+  <form class="inline-form" method="post" action="{{ url_for('cart_update', product_id=row.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="quantity-{{ row.id }}">Количество</label>
+    <input id="quantity-{{ row.id }}" name="quantity" type="number" min="1" max="{{ [row.product.stock, 10000]|min }}" step="1" value="{{ row.quantity }}" required>
+    <button>Обновить</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('cart_remove', product_id=row.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" aria-label="Удалить {{ row.product.name if row.product else 'недоступную позицию' }}">Удалить</button>
+  </form>
+  </div>
+</article>
+{% else %}<p class="panel">Корзина пуста. <a href="{{ url_for('catalog') }}">Перейти в каталог</a></p>{% endfor %}
+{% if rows %}
+<div class="panel">
+  <p class="price">Итого по доступным позициям: {{ total|money }}</p>
+  {% if rows|selectattr('problem')|list %}
+  <p class="notice error">Исправьте отмеченные позиции перед оформлением заказа.</p>
+  {% else %}<a class="button" href="{{ url_for('checkout') }}">Оформить заказ</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

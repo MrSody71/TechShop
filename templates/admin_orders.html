@@ -1,0 +1,21 @@
+{# Страница Заказы: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Заказы · TechShop{% endblock %}
+{% block content %}
+
+<h1>Заказы</h1>
+{% for order in orders %}
+<article class="panel">
+  <h2>Заказ №{{ order.id }}</h2>
+  <p>{{ order.created_at }} (Москва, UTC+3)</p>
+  <p>{{ order.customer_name }} · {{ order.phone }}</p>
+  {# Цены позиций исторические, названия текущие — согласно существующей схеме. #}
+  <ul class="order-items">
+    {% for item in grouped.get(order.id, []) %}
+    <li>{{ item.name }} (ID {{ item.product_id }}) · {{ item.quantity }} × {{ item.price|money }} = <strong>{{ (item.quantity * item.price)|money }}</strong></li>
+    {% else %}<li>Состав заказа отсутствует.</li>{% endfor %}
+  </ul>
+  <p class="price">Итого: {{ order.total_amount|money }}</p>
+</article>
+{% else %}<p class="panel">Заказов пока нет.</p>{% endfor %}
+{% endblock %}

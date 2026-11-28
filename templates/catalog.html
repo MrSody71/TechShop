@@ -1,0 +1,33 @@
+{# Страница Каталог: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Каталог · TechShop{% endblock %}
+{% block content %}
+
+<h1>Каталог</h1>
+<p class="muted">Комплектующие для вашего компьютера</p>
+<form method="get" class="filter panel">
+  <label for="category">Категория</label>
+  <select id="category" name="category">
+    <option value="">Все категории</option>
+    {% for item in categories %}
+    <option {% if item == category %}selected{% endif %}>{{ item }}</option>
+    {% endfor %}
+  </select>
+  <button>Показать</button>
+</form>
+{# Категории берутся из сервера, включая категории без доступных товаров. #}
+<div class="grid">
+{% for product in products %}
+<article class="panel card">
+  <img src="{{ image_url(product.image) }}" alt="{{ 'Изображение отсутствует' if image_url(product.image).endswith('placeholder.svg') else product.name }}" width="320" height="180">
+  <p class="muted">{{ product.category }}</p>
+  <h2><a href="{{ url_for('product', product_id=product.id) }}">{{ product.name }}</a></h2>
+  <p class="price">{{ product.price|money }}</p>
+  <p>{{ 'Нет в наличии' if product.stock == 0 else 'В наличии: ' ~ product.stock ~ ' шт.' }}</p>
+  <a class="button" href="{{ url_for('product', product_id=product.id) }}">Подробнее</a>
+</article>
+{% else %}
+<p class="panel">В этой категории товаров пока нет. <a href="{{ url_for('catalog') }}">Все товары</a></p>
+{% endfor %}
+</div>
+{% endblock %}

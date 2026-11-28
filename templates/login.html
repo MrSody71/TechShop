@@ -1,0 +1,17 @@
+{# Страница Вход администратора: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Вход администратора · TechShop{% endblock %}
+{% block content %}
+
+<h1>Вход администратора</h1>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{# Пароль не возвращается в HTML после ошибки авторизации. #}
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Логин</label>
+  <input id="username" name="username" maxlength="100" required autocomplete="username">
+  <label for="password">Пароль</label>
+  <input id="password" name="password" type="password" maxlength="256" required autocomplete="current-password">
+  <button>Войти</button>
+</form>
+{% endblock %}

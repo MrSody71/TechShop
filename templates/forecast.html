@@ -1,0 +1,50 @@
+{# Таблицы формируются сервером и остаются доступны без JavaScript и Chart.js. #}
+{% extends 'base.html' %}
+{% block title %}Статистика и прогноз — TechShop{% endblock %}
+{% block content %}
+<h1>Статистика и прогнозирование</h1>
+<p>Количество проданных единиц товаров по всему магазину, включая скрытые товары.</p>
+<p>История: {{ history_days }} завершённых календарных дней. Прогноз: {{ horizon }} дней.
+  Московское время (UTC+3). Дата расчёта: {{ today }}.</p>
+<p>Сегодняшние заказы попадут в историю после завершения дня. Данные пересчитываются при открытии страницы.</p>
+<a class="button" href="{{ url_for('admin_forecast') }}">Обновить данные</a>
+{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if model %}
+<p>Линейная регрессия: a = {{ '%.6g'|format(model.a) }}, b = {{ '%.6g'|format(model.b) }}.</p>
+<p>Прогноз округляется до целого по правилу Python ties-to-even (половины — к чётному).
+  Отрицательный результат заменяется нулём.</p>
+{% endif %}
+{# На графике неизвестные дни — разрывы, а не нулевые продажи. #}
+<section aria-labelledby="chart-heading">
+  <h2 id="chart-heading">График продаж</h2>
+  <p id="chart-status">График недоступен без JavaScript или Chart.js. Все данные приведены в таблицах ниже.</p>
+  <div class="forecast-chart" hidden><canvas id="sales-chart" role="img" aria-label="Фактические продажи и прогноз. Значения доступны в таблицах ниже."></canvas></div>
+</section>
+<section aria-labelledby="history-heading">
+  <h2 id="history-heading">Фактические продажи</h2>
+  <p>«Нет данных» означает неизвестный день. Известные продажи до начала подтверждённой истории могут быть неполными.</p>
+  <div class="table-wrap"><table id="history-table">
+    <thead><tr><th scope="col">Дата</th><th scope="col">Количество, шт.</th><th scope="col">Полнота истории</th></tr></thead>
+    <tbody>{% for row in history %}
+      <tr data-day="{{ row.day }}" data-units="{{ row.units if row.units is not none else '' }}">
+        <td>{{ row.day }}</td><td>{{ row.units if row.units is not none else 'Нет данных' }}</td>
+        <td>{{ 'Подтверждена' if row.confirmed else 'Не подтверждена' }}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{# Прогноз не подменяется нулями при отсутствии подтверждённой истории. #}
+<section aria-labelledby="prediction-heading">
+  <h2 id="prediction-heading">Прогноз продаж</h2>
+  {% if prediction %}
+  <div class="table-wrap"><table id="prediction-table">
+    <thead><tr><th scope="col">Дата</th><th scope="col">Прогноз, шт.</th></tr></thead>
+    <tbody>{% for row in prediction %}
+      <tr data-day="{{ row.day }}" data-units="{{ row.units }}"><td>{{ row.day }}</td><td>{{ row.units }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>Прогноз недоступен. Причины указаны выше.</p>{% endif %}
+</section>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='forecast.js') }}" defer></script>
+{% endblock %}

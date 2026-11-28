@@ -1,0 +1,15 @@
+{# Страница Ошибка: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Ошибка · TechShop{% endblock %}
+{% block content %}
+
+<h1>Не удалось выполнить действие</h1>
+<p class="notice error" role="alert">{{ message }}</p>
+<p>Вернитесь к форме кнопкой браузера «Назад», проверьте данные и повторите действие. При ошибке CSRF обновите страницу формы.</p>
+{# Ссылки ведут только к существующим страницам приложения. #}
+<div class="actions">
+  <a class="button" href="{{ url_for('cart') }}">Корзина</a>
+  <a href="{{ url_for('catalog') }}">Каталог</a>
+  {% if session.get('admin_id') %}<a href="{{ url_for('admin_products') }}">Управление товарами</a>{% endif %}
+</div>
+{% endblock %}

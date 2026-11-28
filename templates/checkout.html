@@ -1,0 +1,32 @@
+{# Страница Оформление заказа: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Оформление заказа · TechShop{% endblock %}
+{% block content %}
+
+<h1>Оформление заказа</h1>
+{% if rows %}
+<section class="panel" aria-label="Состав заказа">
+  {% for row in rows %}
+  <p>{{ row.product.name if row.product else 'Недоступная позиция' }} × {{ row.quantity }} · {{ row.subtotal|money }}</p>
+  {% if row.problem %}<p class="notice error" role="alert">{{ row.problem }}</p>{% endif %}
+  {% endfor %}
+  <p class="price">Текущая сумма: {{ total|money }}</p>
+  <p>При оформлении цены и остатки проверяются повторно.</p>
+  <a href="{{ url_for('cart') }}">Изменить корзину</a>
+</section>
+{# Форма доступна только при исправной корзине; повторная проверка остаётся на сервере. #}
+{% if not rows|selectattr('problem')|list %}
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>Все поля обязательны.</p>
+  <label for="customer-name">Имя</label>
+  <input id="customer-name" name="customer_name" minlength="2" maxlength="100" required autocomplete="name" aria-describedby="name-hint">
+  <small id="name-hint">От 2 до 100 символов.</small>
+  <label for="phone">Телефон</label>
+  <input id="phone" name="phone" minlength="10" maxlength="30" required autocomplete="tel" type="tel" aria-describedby="phone-hint">
+  <small id="phone-hint">10–15 цифр. Допустимы начальный +, пробелы, скобки и дефисы.</small>
+  <button>Подтвердить заказ</button>
+</form>
+{% else %}<p class="notice error">Вернитесь в корзину и исправьте отмеченные позиции.</p>{% endif %}
+{% else %}<p class="panel">Корзина пуста. <a href="{{ url_for('catalog') }}">Перейти в каталог</a></p>{% endif %}
+{% endblock %}

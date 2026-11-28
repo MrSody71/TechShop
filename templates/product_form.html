@@ -1,0 +1,37 @@
+{# Страница Форма товара: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Форма товара · TechShop{% endblock %}
+{% block content %}
+
+<p><a href="{{ url_for('admin_products') }}">← Управление товарами</a></p>
+<h1>{{ 'Редактирование' if product else 'Добавление' }} товара</h1>
+<form method="post" enctype="multipart/form-data" class="panel form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Название (обязательно)</label>
+  <input id="name" name="name" maxlength="200" required value="{{ product.name if product else '' }}">
+  <label for="category">Категория</label>
+  <select id="category" name="category" required>
+    {% for category in categories %}
+    <option {% if product and product.category == category %}selected{% endif %}>{{ category }}</option>
+    {% endfor %}
+  </select>
+  {# Сохранено серверное имя price и целочисленный ввод копеек. #}
+  <label for="description">Описание</label>
+  <textarea id="description" name="description" maxlength="10000" rows="5">{{ product.description if product else '' }}</textarea>
+  <label for="price">Цена в копейках (обязательно)</label>
+  <input id="price" name="price" type="number" min="1" max="1000000000" step="1" required value="{{ product.price if product else '' }}" aria-describedby="price-hint">
+  <small id="price-hint">Например, 1500000 копеек = 15000.00 ₽.</small>
+  <label for="stock">Остаток, шт. (обязательно)</label>
+  <input id="stock" name="stock" type="number" min="0" max="1000000000" step="1" required value="{{ product.stock if product else 0 }}">
+  <label for="is-active">Видимость</label>
+  <select id="is-active" name="is_active">
+    <option value="1">Активен</option>
+    <option value="0" {% if product and not product.is_active %}selected{% endif %}>Скрыт</option>
+  </select>
+  {# Файл необязателен: без новой загрузки сервер сохраняет прежнее изображение. #}
+  <label for="image">Изображение PNG</label>
+  <input id="image" type="file" name="image" accept="image/png" aria-describedby="image-hint">
+  <small id="image-hint">RGB/RGBA 8 бит, без interlace, до 2048 × 2048 и 2 МиБ. Пустое поле сохраняет прежнее изображение.</small>
+  <button>Сохранить</button>
+</form>
+{% endblock %}

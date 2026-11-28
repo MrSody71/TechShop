@@ -1,0 +1,42 @@
+{# Общая оболочка: навигация, сообщения сервера и подключение локальных ресурсов. #}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TechShop{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header>
+  <div class="container header-row">
+    <a class="brand" href="{{ url_for('catalog') }}">TechShop</a>
+    <nav aria-label="Основная навигация">
+      <a href="{{ url_for('catalog') }}" {% if request.endpoint == 'catalog' %}aria-current="page"{% endif %}>Каталог</a>
+      <a href="{{ url_for('cart') }}" {% if request.endpoint == 'cart' %}aria-current="page"{% endif %}>Корзина</a>
+      {# Административные действия видны после входа; доступ проверяет сервер. #}
+      {% if session.get('admin_id') %}
+      <a href="{{ url_for('admin_products') }}">Товары</a>
+      <a href="{{ url_for('admin_orders') }}">Заказы</a>
+      <a href="{{ url_for('admin_forecast') }}" {% if request.endpoint == 'admin_forecast' %}aria-current="page"{% endif %}>Статистика и прогноз</a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nav-button">Выйти</button>
+      </form>
+      {% else %}
+      <a href="{{ url_for('login') }}">Вход администратора</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main id="main" class="container" tabindex="-1">
+  {% for message in get_flashed_messages() %}
+  <p class="notice success" role="status">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="container">TechShop · Учебный интернет-магазин компьютерных комплектующих</footer>
+</body>
+</html>

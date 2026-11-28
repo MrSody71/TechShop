@@ -1,0 +1,26 @@
+{# Страница Товар: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Товар · TechShop{% endblock %}
+{% block content %}
+
+<p><a href="{{ url_for('catalog') }}">← Каталог</a></p>
+<h1>{{ product.name }}</h1>
+<div class="product-layout panel">
+  <img class="product-image" src="{{ image_url(product.image) }}" alt="{{ 'Изображение отсутствует' if image_url(product.image).endswith('placeholder.svg') else product.name }}" width="480" height="320">
+  <div>
+    <p class="muted">{{ product.category }}</p>
+    <p class="description">{{ product.description }}</p>
+    <p class="price">{{ product.price|money }}</p>
+    <p>Остаток: {{ product.stock }} шт.</p>
+    {# Нулевой остаток исключает форму добавления, но сохраняет карточку. #}
+    {% if product.stock > 0 %}
+    <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="quantity">Количество</label>
+      <input id="quantity" name="quantity" type="number" min="1" max="{{ [product.stock, 10000]|min }}" step="1" value="1" required>
+      <button>В корзину</button>
+    </form>
+    {% else %}<p class="notice">Нет в наличии</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{# Страница Управление товарами: данные поступают из существующего обработчика Flask. #}
+{% extends 'base.html' %}
+{% block title %}Управление товарами · TechShop{% endblock %}
+{% block content %}
+
+<h1>Управление товарами</h1>
+<p><a class="button" href="{{ url_for('product_add') }}">Добавить товар</a></p>
+{% for product in products %}
+<article class="panel">
+  <h2>{{ product.name }}</h2>
+  <p>{{ product.category }} · <strong>{{ product.price|money }}</strong></p>
+  <p>Остаток: {{ product.stock }} шт. · {{ 'Активен' if product.is_active else 'Скрыт' }}</p>
+  <div class="actions">
+    <a class="button secondary" href="{{ url_for('product_edit', product_id=product.id) }}">Редактировать</a>
+    {# Логическое удаление сохраняет историю заказов в исходной базе. #}
+    {% if product.is_active %}
+    <form method="post" action="{{ url_for('product_delete', product_id=product.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Скрыть товар</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% else %}<p class="panel">Товаров пока нет. Добавьте первый товар.</p>{% endfor %}
+{% endblock %}
